@@ -1,20 +1,27 @@
 import os
 
 
-def load_project(path):
+def load_project(project_path):
 
-    files = {}
+    IGNORE_DIRS = {".git", "__pycache__", "venv", ".venv", "node_modules"}
+    ALLOWED_EXTENSIONS = {".py", ".md", ".js", ".ts"}
 
-    for root, _, filenames in os.walk(path):
+    texts = {}
 
-        for f in filenames:
+    for root, dirs, files in os.walk(project_path):
 
-            if f.endswith(".py"):
-                print("Indexing:", f)
-                full = os.path.join(root, f)
+        dirs[:] = [
+            d for d in dirs
+            if d not in IGNORE_DIRS and not d.startswith(".")
+        ]
+        for file in files:
 
-                with open(full) as file:
+            if not any(file.endswith(ext) for ext in ALLOWED_EXTENSIONS):
+                continue
 
-                    files[full] = file.read()
+            path = os.path.join(root, file)
 
-    return files
+            with open(path, "r", encoding="utf-8") as f:
+                texts[path] = f.read()
+
+    return texts

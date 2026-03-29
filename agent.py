@@ -26,6 +26,10 @@ def main():
 
         code = retriever.search(query)
 
+        print("\nRetrieved code snippets:")
+        for i, snippet in enumerate(code, 1):
+            print(f"\nSnippet {i}:\n{snippet}")
+
         prompt = build_prompt(query, code, memory)
 
         answer = llm.generate(prompt)
